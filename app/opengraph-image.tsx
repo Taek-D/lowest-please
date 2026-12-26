@@ -1,0 +1,2 @@
+import { card } from "../lib/og"; export const size = { width: 1200, height: 630 }; export const contentType = "image/png"; export const alt = "맞은편 직원이 읽도록 뒤집힌 문장: 가격표에서 제일 낮은 방을 볼 수 있을까요?";
+export default function I() { return card(["가격표에서 제일 낮은 방을", "볼 수 있을까요?"], "제일 낮은 걸로 보여 주세요", "장례식장 상담실에서 여는 가격표"); }

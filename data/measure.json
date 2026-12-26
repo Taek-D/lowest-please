@@ -1,0 +1,54 @@
+{
+ "room": {
+  "said": 203,
+  "day": {
+   "homes": 112,
+   "above": 1,
+   "inside": 101,
+   "below": 10,
+   "sameAsMean": 54
+  },
+  "hour": {
+   "homes": 47,
+   "above": 1,
+   "inside": 42,
+   "below": 4,
+   "sameAsMean": 24
+  },
+  "byAi": {
+   "Claude": 199,
+   "Google AI 개요": 18,
+   "네이버 AI 브리핑": 5
+  }
+ },
+ "sameThick": {
+  "homes": 304,
+  "times": 1.25
+ },
+ "weeks": [
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20"
+ ],
+ "answers": 846,
+ "priced": 1,
+ "anyWon": 305,
+ "askFirst": 486,
+ "services": 6,
+ "regions": 47,
+ "named": 600,
+ "matched": 412,
+ "homes": 389,
+ "coffin": {
+  "homes": 367,
+  "times": 5.1,
+  "low": 240000,
+  "high": 1350000
+ },
+ "shroud": {
+  "homes": 368,
+  "times": 7.3,
+  "low": 300000,
+  "high": 2300000
+ }
+}

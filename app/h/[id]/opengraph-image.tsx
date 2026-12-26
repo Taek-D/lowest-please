@@ -1,0 +1,5 @@
+import { card } from "../../../lib/og"; import { homeById } from "../../../lib/homes"; import { lowestOf } from "../../../lib/pick"; import { won } from "../../../lib/say";
+export const size = { width: 1200, height: 630 }; export const contentType = "image/png"; export const alt = "장례식장 이름과 제일 낮은 빈소, 관, 수의 값"; export const revalidate = 604800;
+export default async function I({ params }: { params: Promise<{ id: string }> }) { const h = homeById(decodeURIComponent((await params).id).normalize("NFC")); const r = h && lowestOf(h.rooms), c = h && lowestOf(h.coffins), s = h && lowestOf(h.shrouds);
+  const lines = ["가격표에서", r ? "제일 낮은 방을 볼 수 있을까요?" : "제일 낮은 것을 보여 주세요."];
+  return card(lines, h?.name ?? "장례식장 가격표", [r && "제일 낮은 방 " + won(r.p), c && "관 " + won(c.p), s && "수의 " + won(s.p)].filter(Boolean).join(", ") || "빈소, 관, 수의 값"); }

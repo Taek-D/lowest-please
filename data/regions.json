@@ -1,0 +1,331 @@
+[
+ {
+  "slug": "busan",
+  "name": "부산광역시",
+  "short": "부산",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "daegu",
+  "name": "대구광역시",
+  "short": "대구",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "daejeon",
+  "name": "대전광역시",
+  "short": "대전",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "gwangju",
+  "name": "광주광역시",
+  "short": "광주",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "incheon",
+  "name": "인천광역시",
+  "short": "인천",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "jeju",
+  "name": "제주특별자치도",
+  "short": "제주",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "sejong",
+  "name": "세종특별자치시",
+  "short": "세종",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "ulsan",
+  "name": "울산광역시",
+  "short": "울산",
+  "parent": null,
+  "level": "sido"
+ },
+ {
+  "slug": "asan",
+  "name": "아산시",
+  "short": "아산",
+  "parent": "충청남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "busan-haeundae",
+  "name": "해운대구",
+  "short": "해운대",
+  "parent": "부산광역시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "changwon",
+  "name": "창원시",
+  "short": "창원",
+  "parent": "경상남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "cheonan",
+  "name": "천안시",
+  "short": "천안",
+  "parent": "충청남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "cheongju",
+  "name": "청주시",
+  "short": "청주",
+  "parent": "충청북도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "chuncheon",
+  "name": "춘천시",
+  "short": "춘천",
+  "parent": "강원특별자치도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gangneung",
+  "name": "강릉시",
+  "short": "강릉",
+  "parent": "강원특별자치도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-ansan",
+  "name": "안산시",
+  "short": "안산",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-bucheon",
+  "name": "부천시",
+  "short": "부천",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-bundang",
+  "name": "성남시 분당구",
+  "short": "분당",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-gimpo",
+  "name": "김포시",
+  "short": "김포",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-gunpo",
+  "name": "군포시",
+  "short": "군포",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-guri",
+  "name": "구리시",
+  "short": "구리",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-gwangmyeong",
+  "name": "광명시",
+  "short": "광명",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-hanam",
+  "name": "하남시",
+  "short": "하남",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-ilsan",
+  "name": "고양시",
+  "short": "고양",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-paju",
+  "name": "파주시",
+  "short": "파주",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-pyeongtaek",
+  "name": "평택시",
+  "short": "평택",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-siheung",
+  "name": "시흥시",
+  "short": "시흥",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-suwon",
+  "name": "수원시",
+  "short": "수원",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-uijeongbu",
+  "name": "의정부시",
+  "short": "의정부",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gg-yongin",
+  "name": "용인시",
+  "short": "용인",
+  "parent": "경기도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gimhae",
+  "name": "김해시",
+  "short": "김해",
+  "parent": "경상남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "gumi",
+  "name": "구미시",
+  "short": "구미",
+  "parent": "경상북도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "iksan",
+  "name": "익산시",
+  "short": "익산",
+  "parent": "전북특별자치도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "incheon-bupyeong",
+  "name": "부평구",
+  "short": "부평",
+  "parent": "인천광역시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "jeonju",
+  "name": "전주시",
+  "short": "전주",
+  "parent": "전북특별자치도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "jinju",
+  "name": "진주시",
+  "short": "진주",
+  "parent": "경상남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "mokpo",
+  "name": "목포시",
+  "short": "목포",
+  "parent": "전라남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "pohang",
+  "name": "포항시",
+  "short": "포항",
+  "parent": "경상북도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "seoul-eunpyeong",
+  "name": "은평구",
+  "short": "은평",
+  "parent": "서울특별시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "seoul-gangseo",
+  "name": "강서구",
+  "short": "강서",
+  "parent": "서울특별시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "seoul-gwangjin",
+  "name": "광진구",
+  "short": "광진",
+  "parent": "서울특별시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "seoul-seodaemun",
+  "name": "서대문구",
+  "short": "서대문",
+  "parent": "서울특별시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "seoul-yeongdeungpo",
+  "name": "영등포구",
+  "short": "영등포",
+  "parent": "서울특별시",
+  "level": "sigungu"
+ },
+ {
+  "slug": "suncheon",
+  "name": "순천시",
+  "short": "순천",
+  "parent": "전라남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "wonju",
+  "name": "원주시",
+  "short": "원주",
+  "parent": "강원특별자치도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "yangsan",
+  "name": "양산시",
+  "short": "양산",
+  "parent": "경상남도",
+  "level": "sigungu"
+ },
+ {
+  "slug": "yeosu",
+  "name": "여수시",
+  "short": "여수",
+  "parent": "전라남도",
+  "level": "sigungu"
+ }
+]

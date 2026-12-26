@@ -1,0 +1,9 @@
+// 제일 낮은 빈소, 관, 수의를 AI 도구로 읽고 판정한 표를 다시 만든다. node scripts/review-table.mjs
+import fs from "node:fs"; import { lowestOf } from "../lib/pick.ts"; const root = new URL("..", import.meta.url); const { homes } = JSON.parse(fs.readFileSync(new URL("data/homes.json", root)));
+const q = (s) => '"' + String(s ?? "").replace(/"/g, '""') + '"'; const L = [["집", "주소", "종류", "판정", "품명", "세부내용", "값", "다음 품명", "다음 값", "다음 값과의 배율", "까닭"]]; const n = { 확정: 0, "직원에게 확인": 0, 큰차이: 0 };
+for (const h of homes) for (const [k, l] of [["관", h.coffins], ["수의", h.shrouds]]) { if (!l.length) continue; const [a, b] = l; const r = b ? b.p / a.p : 0; const v = a.q ? "직원에게 확인" : "확정"; n[v]++; if (r >= 2.5) n.큰차이++; L.push([h.name, h.sido + " " + h.sigungu, k, v, a.n, a.d, a.p, b?.n, b?.p, r ? r.toFixed(2) : "", a.q || (r >= 2.5 ? "차이가 커서 다시 읽음" : "")]); }
+fs.mkdirSync(new URL("docs/", root), { recursive: true }); fs.writeFileSync(new URL("docs/lowest-review.csv", root), "\uFEFF" + L.map((r) => r.map(q).join(",")).join("\r\n")); console.log(L.length - 1, "줄", n);
+// 빈소: 말하지 않은 집은 까닭을 적는다. none 못 찾음, nounit 단위 없음, days 여러 날 묶음, split 분향실과 접객실이 따로, vague 분명하지 않음, cond 조건 있는 값뿐
+const R = [["집", "이름", "세부", "하루 값", "시간당 값", "조건", "다음 값", "제일 비싼 값", "판정"]]; const c = { 확정: 0, "직원에게 확인": 0, "말하지 않음": 0 };
+for (const h of homes) { const l = lowestOf(h.rooms), a = h.rooms[0]; if (l) { c.확정++; R.push([h.name, l.n, l.d, l.p, l.h, l.c, h.rooms.find((x) => x.p > l.p)?.p, h.rooms.at(-1).p, "확정"]); } else if (a) { c["직원에게 확인"]++; R.push([h.name, a.n, a.d, a.p, a.h, a.c, "", h.rooms.at(-1).p, "직원에게 확인: " + (a.q ?? "조건 있는 값만 있음")]); } else { c["말하지 않음"]++; R.push([h.name, "", "", "", "", "", "", "", "말하지 않음: " + h.why]); } }
+fs.writeFileSync(new URL("docs/lowest-rooms.csv", root), "\uFEFF" + R.map((r) => r.map(q).join(",")).join("\r\n")); console.log(R.length - 1, "곳", c);
