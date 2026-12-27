@@ -10,7 +10,7 @@ export type Said = { name: string; won: number; about: boolean };
 
 export const clean = (t: string) => t.replace(/https?:\/\/\S+/g, " ").replace(/\*\*/g, "");
 const amount = (m: RegExpMatchArray) => { const n = Number(m[1].replace(/,/g, "")); return m[4] ? n * 1e4 + Number(m[4]) : m[2]?.startsWith("만") ? n * 1e4 + (m[3] ? Number(m[3]) * 1e3 : 0) : m[2] === "천" ? n * 1e3 : n; };
-function spans(line: string, names: string[]): Span[] {
+export function spans(line: string, names: string[]): Span[] {
   let s = line; const out: Span[] = [];
   for (const n of names) { const re = new RegExp(n.replace(/\s/g, "").split("").map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*"), "g"); s = s.replace(re, (x: string, at: number) => { out.push({ at, end: at + x.length, name: n }); return "\u0001".repeat(x.length); }); }
   for (const m of s.replace(/\([^()]*\)/g, (x) => " ".repeat(x.length)).matchAll(FACILITY)) if (!PLAIN.test(m[0].trim())) out.push({ at: m.index, end: m.index + m[0].length, name: "" }); // 모르는 집

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Desk from "../../ui/Desk";
-import { E_SKY, homeById, matchHome, PRICE_DATE, regionsOf, saidOf, type Home } from "../../../lib/homes";
+import Keep from "../../ui/Keep";
+import NoAnswer from "../../ui/NoAnswer";
+import { cheapOf, E_SKY, homeById, matchHome, PRICE_DATE, regionsOf, saidOf, standing, type Home } from "../../../lib/homes";
 import { entityUrl, questionUrl, regionAnswers, regionQuestion } from "../../../lib/genrank";
 import { lowestOf } from "../../../lib/pick";
 import { day } from "../../../lib/site";
@@ -22,17 +24,24 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const h = await get(params); if (!h) notFound();
   const region = regionsOf(h)[0]; const a = region ? await regionAnswers(region.slug) : null;
-  const said = saidOf(h.id, a?.ok ? a.data.said : []);
-  const head = <><h1 className="who">{h.name}</h1><p className="meta small">{h.addr}{h.tel && <><br /><a href={"tel:" + h.tel.replace(/[^\d]/g, "")}>{h.tel}</a></>}</p></>;
-  return <Desk id={h.id} name={h.name} rooms={h.rooms} why={h.why} coffins={h.coffins} shrouds={h.shrouds} priceDate={PRICE_DATE} head={head} rest={<><Answers h={h} region={region} a={a} said={said} /><Others h={h} /></>} />;
+  const said = saidOf(h.id, a?.ok ? a.data.said : []); const at = standing(h), cheap = cheapOf(h.id, a?.ok ? a.data.cheap : []);
+  const me = a?.ok && region ? a.data.names.find((n) => matchHome(n.name, region)?.id === h.id) : undefined;
+  const head = <><h1 className="who">{h.name}</h1><p className="meta small">{h.addr}{h.tel && <><br /><a href={"tel:" + h.tel.replace(/[^\d]/g, "")}>{h.tel}</a></>}</p>
+    <ul className="where">
+      {region && a?.ok && <li>AI에게 {region.short} 장례식장을 물은 {day(a.data.week)} 주 답 {a.data.answers}편 가운데 <b>{me?.now ?? 0}편</b>에 나왔습니다. <a href={regionQuestion(region.slug)}>GenRank.com에서 이 질문 보기</a></li>}
+      {region && a?.ok === false && <li><NoAnswer why={a.why} href={`/h/${encodeURIComponent(h.id)}`} /></li>}
+      {at && <li>제일 낮은 방끼리 견주면 {at.region.short}에서 값을 읽은 {at.of}곳 가운데 <b>{at.rank}번째</b>로 낮습니다. <a href={`/r/${at.region.slug}`}>{at.region.short} 전체</a></li>}
+      {cheap.length > 0 && <li>비용이 낮다고 한 AI 답이 있습니다({cheap.slice(0, 2).map((c) => `${c.ai} ${day(c.week)} 주`).join(", ")}{cheap.length > 2 && ` 등 ${cheap.length}편`}). <a href={regionQuestion(cheap[0].region)}>GenRank.com 원문</a></li>}
+    </ul><Keep id={h.id} name={h.name} /></>;
+  return <Desk id={h.id} name={h.name} tel={h.tel} rooms={h.rooms} why={h.why} coffins={h.coffins} shrouds={h.shrouds} priceDate={PRICE_DATE} head={head} rest={<><Answers h={h} region={region} a={a} said={said} /><Others h={h} /></>} />;
 }
 function Answers({ h, region, a, said }: { h: Home; said: ReturnType<typeof saidOf>; region?: ReturnType<typeof regionsOf>[number]; a: Awaited<ReturnType<typeof regionAnswers>> | null }) {
   if (!region || !a) return <section><h2 className="h2">AI 답</h2><p>GenRank.com이 이 지역 장례식장 질문을 아직 재지 않습니다. 가격표는 그대로 쓸 수 있습니다.</p></section>;
-  if (!a.ok) return <section><h2 className="h2">AI 답</h2><p>이번 주 AI 답을 지금 받지 못했습니다. 잠시 뒤에 다시 열면 나옵니다. 가격표는 그대로 쓸 수 있습니다.</p><Heard said={said} /></section>;
+  if (!a.ok) return <section><h2 className="h2">AI 답</h2><p>이번 주 답은 아직 받지 못했습니다. <a href={regionQuestion(region.slug)}>GenRank.com에서 직접 보기</a></p><Heard said={said} /></section>;
   const d = a.data; const me = d.names.find((n) => matchHome(n.name, region)?.id === h.id);
   const near = [...new Map(d.names.map((n) => [matchHome(n.name, region), n] as const).filter(([m]) => m && m.id !== h.id).map(([m, n]) => [m!.id, { m: m!, n }])).values()].slice(0, 5);
   return (<section><h2 className="h2">AI 답에 나온 이 지역 장례식장</h2>
-    <p>{day(d.week)} 주에 AI에게 「{d.text}」라고 물어 받은 답은 {d.answers}편입니다. {me ? <>그중 {me.now}편에 <a href={entityUrl(me.slug)}>이곳</a>이 나왔습니다.</> : <>이곳이 나온 답은 찾지 못했습니다.</>}</p>
+    <p>{day(d.week)} 주에 AI에게 “{d.text}”라고 물어 받은 답은 {d.answers}편입니다. {me ? <>그중 {me.now}편에 <a href={entityUrl(me.slug)}>이곳</a>이 나왔습니다.</> : <>이곳이 나온 답은 찾지 못했습니다.</>}</p>
     <Heard said={said} />
     {near.length > 0 && <><table className="pair"><thead><tr><th>같은 답에 나온 곳</th><th className="r">제일 낮은 방, 하루</th></tr></thead><tbody>{near.map(({ m, n }) => <tr key={m.id}><td><a href={`/h/${encodeURIComponent(m.id)}`}>{m.name}</a><br /><a className="small" href={entityUrl(n.slug)}>GenRank.com</a></td><td className="r num">{low(m.rooms)}</td></tr>)}</tbody></table>
       <p className="src">AI 답에 자주 나온 차례이고, 좋고 나쁨의 순위가 아닙니다. <a href={`/r/${region.slug}`}>{region.short} 전체</a> · <a href={questionUrl(d.slug)}>GenRank.com에서 답 보기</a></p></>}

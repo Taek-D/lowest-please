@@ -1,24 +1,43 @@
 {
+ "told": {
+  "regions": 32,
+  "homes": 54,
+  "below": 36,
+  "middle": 7,
+  "above": 11,
+  "above5": 10,
+  "lowestNamed": 30,
+  "lowestTold": 20
+ },
+ "example": {
+  "id": "천안의료원장례식장",
+  "region": "cheonan",
+  "week": "2026-12-27",
+  "answers": 6,
+  "now": 5,
+  "n4": 16,
+  "t4": 24
+ },
  "room": {
-  "said": 203,
+  "said": 230,
   "day": {
-   "homes": 112,
+   "homes": 124,
    "above": 1,
-   "inside": 101,
-   "below": 10,
-   "sameAsMean": 54
+   "inside": 114,
+   "below": 9,
+   "sameAsMean": 60
   },
   "hour": {
-   "homes": 47,
+   "homes": 49,
    "above": 1,
-   "inside": 42,
+   "inside": 44,
    "below": 4,
-   "sameAsMean": 24
+   "sameAsMean": 26
   },
   "byAi": {
-   "Claude": 199,
-   "Google AI 개요": 18,
-   "네이버 AI 브리핑": 5
+   "Claude": 222,
+   "Google AI 개요": 29,
+   "네이버 AI 브리핑": 7
   }
  },
  "sameThick": {
@@ -28,25 +47,26 @@
  "weeks": [
   "2026-12-06",
   "2026-12-13",
-  "2026-12-20"
+  "2026-12-20",
+  "2026-12-27"
  ],
- "answers": 846,
+ "answers": 1128,
  "priced": 1,
- "anyWon": 305,
- "askFirst": 486,
+ "anyWon": 415,
+ "askFirst": 651,
  "services": 6,
  "regions": 47,
- "named": 600,
- "matched": 412,
- "homes": 389,
+ "named": 592,
+ "matched": 403,
+ "homes": 382,
  "coffin": {
-  "homes": 367,
+  "homes": 361,
   "times": 5.1,
-  "low": 240000,
-  "high": 1350000
+  "low": 237000,
+  "high": 1400000
  },
  "shroud": {
-  "homes": 368,
+  "homes": 363,
   "times": 7.3,
   "low": 300000,
   "high": 2300000

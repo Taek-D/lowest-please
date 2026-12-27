@@ -1,0 +1,2 @@
+import { card } from "../../lib/og"; export const size = { width: 1200, height: 630 }; export const contentType = "image/png"; export const alt = "AI 답과 등록된 가격표를 세고 이은 방법";
+export default function I() { return card(["가격표를", "같이 볼 수 있을까요?"], "어떻게 세었나", "AI 답과 등록된 가격표를 이은 방법"); }

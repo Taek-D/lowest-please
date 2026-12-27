@@ -1,7 +1,15 @@
 // 맞은편 직원에게 보여 줄 문장. 한 줄이 화면 한 줄이다.
 export type Kind = "빈소" | "관" | "수의";
 export const KINDS: Kind[] = ["빈소", "관", "수의"];
-export type Step = "ask" | "missing" | "keep" | "done";
+export type Step = "ask" | "missing" | "keep" | "done" | "before";
+/** 계약 전에 물을 것. 가격표만으로 알 수 없고, 나중에 값이 늘어나는 것들이다. */
+export const BEFORE = [
+  { id: "days", label: "빈소를 며칠로 셈하는지", lines: ["빈소 값은", "언제부터 언제까지로", "셈하나요?"] },
+  { id: "extra", label: "따로 드는 값", lines: ["안치, 입관, 청소처럼", "따로 내는 값도", "알려 주세요."] },
+  { id: "food", label: "음식 주문", lines: ["음식은 몇 인분부터", "주문하나요?", "줄일 수도 있나요?"] },
+  { id: "bring", label: "밖에서 사 오는 것", lines: ["관과 수의를", "밖에서 사 와도", "되나요?"] },
+  { id: "paper", label: "견적서", lines: ["정한 값을 하나씩 적은", "견적서를", "받을 수 있을까요?"] },
+] as const;
 export const won = (n: number) => n.toLocaleString("ko-KR") + "원";
 type Sum = Partial<Record<Kind, { p: number }>>;
 const KEY: Record<Kind, string> = { 빈소: "r", 관: "c", 수의: "s" };

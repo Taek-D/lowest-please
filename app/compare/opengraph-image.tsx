@@ -1,0 +1,2 @@
+import { card } from "../../lib/og"; export const size = { width: 1200, height: 630 }; export const contentType = "image/png"; export const alt = "장례식장 두세 곳의 제일 낮은 빈소, 관, 수의 값 견주기";
+export default function I() { return card(["다른 곳과 견주는 중입니다.", "제일 낮은 방이 얼마인가요?"], "장례식장 두세 곳 견주기", "제일 낮은 빈소, 관, 수의 값을 나란히"); }

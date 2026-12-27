@@ -3,9 +3,11 @@ import raw from "../data/homes.json";
 import regionsRaw from "../data/regions.json";
 import missingRaw from "../data/missing.json";
 import saidRaw from "../data/said.json";
+import cheapRaw from "../data/cheap.json";
 import { ALIAS } from "./alias";
 import { inRegion, matchPlace, norm, type Region } from "./names";
-import type { Item } from "./pick";
+import { ladder, type Item } from "./pick";
+import type { Cheap } from "./cheap";
 import { tidySaid, type Said } from "./said";
 
 export type { Item };
@@ -28,6 +30,13 @@ export const matchHome = (name: string, r: Region) => matchPlace(name, homesIn(r
 /** 방금 받은 답의 값에, 앞서 센 세 주의 값을 이어 붙인다. */
 export const saidOf = (id: string, live: Said[] = []) => tidySaid([...live.filter((s) => s.id === id), ...(stored.get(id) ?? [])]);
 
+/** 비용이 낮다고 한 답. 같은 AI가 같은 주에 한 말은 한 번만 센다. */
+export const cheapOf = (id: string, live: Cheap[] = []) => [...new Map([...live, ...(cheapRaw as Cheap[])].filter((c) => c.id === id).map((c) => [c.ai + c.week, c])).values()].sort((a, b) => b.week.localeCompare(a.week));
+/** 이 집의 제일 낮은 방이 지역에서 몇 번째로 낮은지. 견줄 곳이 네 곳보다 적으면 말하지 않는다. */
+export function standing(h: Home) {
+  for (const r of regionsOf(h)) { const l = ladder(homesIn(r)); if (!l) continue; const me = l.rows.find((x) => x.h.id === h.id); return me ? { region: r, rank: l.rows.filter((x) => x.p < me.p).length + 1, of: l.rows.length } : null; }
+  return null;
+}
 const flat = (s: string) => s.replace(/[\s()]/g, "").toLowerCase();
 const nick = ALIAS.map(([a, b]) => [flat(a), flat(b)] as const);
 export function findHomes(q: string, limit = 8) {

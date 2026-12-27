@@ -118,3 +118,22 @@ test("방 값의 단위를 글자와 금액으로 읽는다", () => {
   assert.equal(low([r("객실사용료(37㎡)", "1일", 70000, "기타"), r("빈소임대료", "1일", 264000)]), 264000);
 });
 test("확인하지 못한 이름과 전화는 싣지 않는다", () => { assert.equal(matchPlace("진주중앙요양병원장례식장", [{ name: "진주중앙장례식장", sido: "", sigungu: "", addr: "" }]), null); assert.equal((DATA.find((x) => x.id === "수성요양병원장례식장") as unknown as { tel: string }).tel, ""); });
+test("비용이 낮다는 말은 어느 집인지 하나로 정해질 때만 센다", async () => {
+  const { saysLow } = await import("../lib/cheap.ts"); const k = ["가람장례식장", "나루병원장례식장"];
+  assert.deepEqual(saysLow("- 가람장례식장: 빈소 사용료가 저렴한 편입니다.", k), ["가람장례식장"]);
+  assert.deepEqual(saysLow("### 가람장례식장\n* 특징: 비교적 합리적인 비용으로 이용합니다.", k), ["가람장례식장"]);
+  assert.deepEqual(saysLow("- 가람장례식장: 평균 50만 원입니다. 나루병원장례식장은 비용 부담이 적은 편입니다.", k), ["나루병원장례식장"]);
+  for (const t of ["가람장례식장, 나루병원장례식장은 비용이 합리적입니다.", "- 가람장례식장: 무빈소는 저렴합니다.", "- 가람장례식장\n공설 장례식장은 비용이 낮은 편입니다.", "- 가람장례식장: 직영 식당이라 음식 비용이 합리적입니다.", "- 가람장례식장: 다른 곳보다 비싼 편입니다.", "- 모르는장례식장: 비용이 저렴합니다."]) assert.deepEqual(saysLow(t, k), [], t);
+});
+test("지역 안의 차례는 사는 곳에 따라 값이 다른 집을 빼고, 네 곳부터 센다", async () => {
+  const { ladder } = await import("../lib/pick.ts"); const h = (p: number, c?: string) => ({ rooms: [{ n: "", d: "", k: "", p, ...(c ? { c } : {}) }] });
+  assert.equal(ladder([h(1), h(2), h(3)]), null); const l = ladder([h(400000), h(100000), h(300000), h(200000), h(50000, "관내")])!;
+  assert.equal(l.rows.length, 4); assert.equal(l.mid, 250000); assert.equal(l.low.length, 1);
+});
+test("첫 화면의 수는 저장된 집마다의 기록과 맞는다", async () => {
+  const J = (f: string) => JSON.parse(fs.readFileSync(new URL("../data/" + f, import.meta.url), "utf8")); const { ladder } = await import("../lib/pick.ts");
+  const { homes } = J("homes.json"), m = J("measure.json"), cheap = J("cheap.json") as { id: string; region: string }[]; let n = 0, above = 0, told = 0;
+  for (const r of J("regions.json")) { const l = ladder(homes.filter((h: never) => inRegion(h, r)) as { id: string; rooms: never[] }[]); if (!l) continue; const ids = new Set(cheap.filter((c) => c.region === r.slug).map((c) => c.id)); for (const x of l.rows) if (ids.has(x.h.id)) { n++; if (x.p > l.mid) above++; } if (l.low.some((h) => ids.has(h.id))) told++; }
+  assert.deepEqual([n, above, told], [m.told.homes, m.told.above, m.told.lowestTold]); assert.equal(m.told.below + m.told.middle + m.told.above, m.told.homes);
+});
+test("계약 전에 물을 말은 한 줄이 짧다", async () => { const { BEFORE } = await import("../lib/say.ts"); assert.equal(new Set(BEFORE.map((b) => b.id)).size, BEFORE.length); for (const b of BEFORE) for (const l of b.lines) assert.ok(l.length <= 14, l); });

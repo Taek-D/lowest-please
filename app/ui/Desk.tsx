@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { KINDS, packPick, readPick, say, won, type Kind, type Step } from "../../lib/say";
+import { BEFORE, KINDS, packPick, readPick, say, won, type Kind, type Step } from "../../lib/say";
 import { byTown, condition, lowestAt, type Item } from "../../lib/pick";
 type Pick = Partial<Record<Kind, Item>>;
 const weave = (s: string) => /대마|삼베|아마/.test(s) ? "6px" : /저마|마/.test(s) ? "5px" : /명주|견|인견/.test(s) ? "3px" : "4px";
@@ -9,17 +9,18 @@ const area = (x: Item) => { const s = x.n + " " + x.d; const p = s.match(/(\d+(?
 const WHY: Record<string, string> = { nounit: "하루 값인지 시간당 값인지 적혀 있지 않아", days: "이틀이나 사흘, 또는 장례 기간 전체를 묶은 값으로 적혀 있어", split: "분향실과 접객실 값이 따로 적혀 있어", vague: "어느 방의 하루 값인지 분명하지 않은 줄이 있어", cond: "할인이나 조건이 붙은 값만 적혀 있어" };
 const obj = (k: Kind) => (k === "관" ? "관을" : k + "를");
 
-export default function Desk({ id, name, rooms, why, coffins, shrouds, priceDate, head, rest }: { id: string; name: string; rooms: Item[]; why?: string; coffins: Item[]; shrouds: Item[]; priceDate: string; head: React.ReactNode; rest: React.ReactNode }) {
+export default function Desk({ id, name, rooms, why, coffins, shrouds, priceDate, head, rest, tel }: { id: string; name: string; tel?: string; rooms: Item[]; why?: string; coffins: Item[]; shrouds: Item[]; priceDate: string; head: React.ReactNode; rest: React.ReactNode }) {
   const lists: Record<Kind, Item[]> = { 빈소: rooms, 관: coffins, 수의: shrouds }; const have = KINDS.filter((k) => lists[k].length);
   const start = (l: Item[]) => Math.max(0, lowestAt(l));
   const [kind, setKind] = useState<Kind>(have[0]); const [at, setAt] = useState<Record<Kind, number>>({ 빈소: start(rooms), 관: start(coffins), 수의: start(shrouds) });
   const [step, setStep] = useState<Step>("ask"); const [open, setOpen] = useState(false); const [flip, setFlip] = useState<boolean | null>(null); const [all, setAll] = useState(false);
-  const [pick, setPick] = useState<Pick>({}); const [got, setGot] = useState<Pick | null>(null); const [told, setTold] = useState(""); const [sent, setSent] = useState("");
+  const [pick, setPick] = useState<Pick>({}); const [got, setGot] = useState<Pick | null>(null); const [told, setTold] = useState(""); const [ask, setAsk] = useState(0); const [asked, setAsked] = useState<string[]>([]); const [sent, setSent] = useState("");
   const close = useRef<HTMLButtonElement>(null); const opener = useRef<HTMLButtonElement>(null); const tabs = useRef<HTMLDivElement>(null);
   const list = lists[kind]; const i = at[kind]; const item = list[i] ?? null; const low = lowestAt(list); const town = byTown(rooms); const cond = condition(list);
-  const lines = say({ step, kind, price: item?.p ?? null, lowest: i === low, same: i !== low && !item?.c && item?.p === list[low]?.p, unsure: !!item?.q, hour: item?.h, town, picked: { 빈소: pick.빈소?.p, 관: pick.관?.p, 수의: pick.수의?.p } });
-  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("lowest:v2:" + id) || "null"); if (v && typeof v === "object") setPick(v); } catch {} const g = readPick(location.hash, { 빈소: rooms, 관: coffins, 수의: shrouds }); if (g) setGot(g); }, [id, rooms, coffins, shrouds]);
+  const lines = step === "before" ? [...BEFORE[ask].lines] : say({ step, kind, price: item?.p ?? null, lowest: i === low, same: i !== low && !item?.c && item?.p === list[low]?.p, unsure: !!item?.q, hour: item?.h, town, picked: { 빈소: pick.빈소?.p, 관: pick.관?.p, 수의: pick.수의?.p } });
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("lowest:v2:" + id) || "null"); if (v && typeof v === "object") setPick(v); const q = JSON.parse(localStorage.getItem("lowest:asked:" + id) || "[]"); if (Array.isArray(q)) setAsked(q); } catch {} const g = readPick(location.hash, { 빈소: rooms, 관: coffins, 수의: shrouds }); if (g) setGot(g); }, [id, rooms, coffins, shrouds]);
   const keep = (p: Pick) => { setPick(p); try { if (KINDS.some((k) => p[k])) { localStorage.setItem("lowest:v2:" + id, JSON.stringify(p)); localStorage.setItem("lowest:last", JSON.stringify({ id, name })); } else { localStorage.removeItem("lowest:v2:" + id); localStorage.removeItem("lowest:last"); } } catch {} };
+  const before = (n: number) => { setAsk(n); setStep("before"); setOpen(true); setTold(""); const q = [...new Set([...asked, BEFORE[n].id])]; setAsked(q); try { localStorage.setItem("lowest:asked:" + id, JSON.stringify(q)); } catch {} };
   useEffect(() => {
     if (!open) return; close.current?.focus(); let lock: { release(): Promise<void> } | null = null; let gone = false;
     (navigator as unknown as { wakeLock?: { request(t: string): Promise<{ release(): Promise<void> }> } }).wakeLock?.request("screen").then((l) => { if (gone) l.release(); else lock = l; }).catch(() => {});
@@ -42,7 +43,7 @@ export default function Desk({ id, name, rooms, why, coffins, shrouds, priceDate
       <div className="staffbar"><button onClick={() => setOpen(true)}>크게 보여 주기</button><button onClick={turn}>글자 돌리기</button></div></div>
     <div className="mine" id="mine">{head}
       {got && <section className="memo" aria-label="가족이 보낸 것"><h2 className="who sub">가족이 보낸 것</h2>{memo(got, false)}
-        <button className="btn on" onClick={() => { keep(got); setGot(null); history.replaceState(null, "", location.pathname); }}>이어서 정하기</button><button className="btn" onClick={() => { setGot(null); history.replaceState(null, "", location.pathname); }}>따로 보기</button></section>}
+        <button className="btn on" onClick={() => { keep(got); setGot(null); history.replaceState(null, "", location.pathname); const next = have.find((k) => !got[k]); if (next) { swap(next); setTold(`가족이 정한 값을 옮겨 적었습니다. 다음은 ${obj(next).slice(0, -1)}입니다.`); } else { setStep("done"); setTold("가족이 정한 값을 옮겨 적었습니다. 계약 전에 물을 것이 아래에 있습니다."); } }}>이어서 정하기</button><button className="btn" onClick={() => { setGot(null); history.replaceState(null, "", location.pathname); }}>따로 보기</button></section>}
       {have.length > 1 && <div ref={tabs} className="tabs" role="group" aria-label="볼 것">{have.map((k) => <button key={k} aria-pressed={kind === k} onClick={() => swap(k)}>{k}</button>)}</div>}
       <p className={told ? "told" : ""} role="status">{told}</p>
       {kind === "빈소" && list[low] && <Low room={list[low]} cond={cond} town={town} date={priceDate} />}
@@ -64,9 +65,13 @@ export default function Desk({ id, name, rooms, why, coffins, shrouds, priceDate
         {!pick.빈소 && pick.관 && pick.수의 && <p className="sumline num">관과 수의를 더하면 {won(sum)}입니다.</p>}
         {pick.빈소 && <p className="small">빈소 값은 하루치입니다. 며칠 쓰는지에 따라 달라집니다.</p>}
         <button className="btn" onClick={() => { setStep("done"); setOpen(true); }}>직원에게 보여 주기</button><button className="btn on" onClick={share}>가족에게 보내기</button><p className="told" role="status">{sent}</p>
+        <p className="small">받은 가족은 이 주소에서 남은 것을 이어서 정할 수 있습니다.{asked.length < BEFORE.length && ` 계약 전에 물을 것이 ${BEFORE.length - asked.length}가지 남았습니다.`}</p>
         <p className="small">이 휴대폰에만 적혀 있습니다. <button className="link" onClick={() => { keep({}); setStep("ask"); }}>모두 지우기</button></p></section>}
+      <section className="before"><h2 className="h2">계약 전에 물을 것</h2><p>위의 세 값에는 들어 있지 않은 것입니다. 누르면 직원에게 보일 문장으로 크게 나옵니다.</p>
+        <ul>{BEFORE.map((b, n) => <li key={b.id}><button onClick={() => before(n)}><span>{b.label}<small>{b.lines.join(" ")}</small></span><i>{asked.includes(b.id) ? "보여 줌" : "보여 주기"}</i></button></li>)}</ul>
+        {tel && <p className="small note">아직 가지 않았다면 전화로 먼저 물을 수 있습니다. <a href={"tel:" + tel.replace(/[^\d]/g, "")}>{tel}</a></p>}</section>
       {rest}</div>
-    {!open && <button className="bar" onClick={() => setOpen(true)}>직원에게 보여 주기<small>{step === "done" ? "정한 것" : step === "missing" ? "그다음 것을 묻는 말" : step === "keep" ? "이것으로 하겠다는 말" : item?.q ? "어떤 것인지 묻는 말" : i === low ? `제일 낮은 ${kind}` : item ? `${won(item.p)} ${kind}` : ""}</small></button>}
+    {!open && <button className="bar" onClick={() => setOpen(true)}>직원에게 보여 주기<small>{step === "done" ? "정한 것" : step === "before" ? "계약 전에 묻는 말" : step === "missing" ? "그다음 것을 묻는 말" : step === "keep" ? "이것으로 하겠다는 말" : item?.q ? "어떤 것인지 묻는 말" : i === low ? `제일 낮은 ${kind}` : item ? `${won(item.p)} ${kind}` : ""}</small></button>}
     {open && <div className="full" role="dialog" aria-modal="true" aria-label="직원에게 보여 주는 화면"><p className={"say " + (flip === false ? "" : flip ? "turn" : "turn auto") + (lines.length > 4 ? " long" : "")}>{lines.map((l) => <span key={l}>{l}</span>)}</p><div className="foot"><button ref={close} onClick={() => setOpen(false)}>닫기</button><button onClick={turn}>글자 돌리기</button></div></div>}
   </main>);
 }
